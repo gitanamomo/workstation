@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Gina工作台 · 纯净网页工具导航</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fdfcfe;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+            color: #2d3436;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            background-attachment: fixed;
+            background-size: 100% 400px;
+            background-repeat: no-repeat;
+            background-color: #f8fafc;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem 4rem;
+        }
+
+        /* 头部大Logo区域 */
+        .hero {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding: 4rem 2rem;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 4rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .logo-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem;
+            background: #0f172a;
+            padding: 1.2rem 3rem;
+            border-radius: 100px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            margin-bottom: 2rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .logo-wrapper:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 30px 60px -12px rgba(0,0,0,0.6);
+        }
+
+        .logo-icon {
+            font-size: 3.5rem;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+
+        .logo-text {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .tagline {
+            font-size: 1.3rem;
+            color: #1e293b;
+            background: linear-gradient(90deg, #f1f5f9, #fff);
+            display: inline-block;
+            padding: 0.6rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        /* 分类样式 */
+        .category {
+            margin-bottom: 5rem;
+        }
+
+        .category-title {
+            font-size: 2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-left: 1.2rem;
+            position: relative;
+            color: #1e293b;
+        }
+
+        .category-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 15%;
+            height: 70%;
+            width: 6px;
+            background: linear-gradient(to bottom, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+        }
+
+        .category-title span {
+            background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #4338ca;
+            border: 1px solid #e0e7ff;
+        }
+
+        /* 卡片设计 */
+        .tool-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+            background: #ffffff;
+            border-color: #3b82f644;
+        }
+
+        .tool-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .card-header {
+            margin-bottom: 1rem;
+        }
+
+        .site-favicon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #f8fafc;
+            padding: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-right: 0.8rem;
+        }
+
+        .tool-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .tool-desc {
+            font-size: 0.95rem;
+            color: #64748b;
+            line-height: 1.6;
+            margin: 0.5rem 0 1.5rem 0;
+            border-left: none;
+            padding-left: 0;
+        }
+
+        .tool-link {
+            background: #0f172a;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .tool-card:hover .tool-link {
+            background: #3b82f6;
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        /* 返回顶部按钮 */
+        .go-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 1.5rem;
+            background: #0f172a;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 99;
+            border: none;
+        }
+
+        .go-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .go-top:hover {
+            background: #3b82f6;
+            transform: translateY(-3px);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        /* 页脚优化 */
+        footer {
+            margin-top: 6rem;
+            padding: 4rem 2rem;
+            background: #0f172a;
+            color: #94a3b8;
+            border-radius: 4rem 4rem 0 0;
+            line-height: 2;
+        }
+
+        footer strong {
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        /* 响应式补充 */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 3rem 1rem;
+                border-radius: 2.5rem;
+            }
+            .logo-text {
+                font-size: 2rem;
+            }
+            .category-title {
+                font-size: 1.6rem;
+            }
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="floating-bg"></div>
+<div class="container">
+    <!-- 大logo + Gina工作台 -->
+    <div class="hero">
+        <div class="logo-wrapper">
+            <div class="logo-icon">🚀</div>
+            <div class="logo-text">Gina Workstation</div>
+        </div>
+        <div class="tagline">
+            专注 · 高效 · 纯净工具集
+        </div>
+        <p style="margin-top: 1.5rem; color: #64748b; font-size: 1.1rem;">
+            精选全球优质在线工具，即开即用，无需安装
+        </p>
+    </div>
+
+    <!-- 分类板块 -->
+    <div class="category">
+        <div class="category-title">📄 文档办公类 <span>OFFICE</span></div>
+        <div class="tools-grid" id="office-tools"></div>
+    </div>
+    <div class="category">
+        <div class="category-title">✨ 设计创意类 <span>DESIGN</span></div>
+        <div class="tools-grid" id="design-tools"></div>
+    </div>
+    <div class="category">
+        <div class="category-title">💻 开发与数据类 <span>DEV</span></div>
+        <div class="tools-grid" id="dev-tools"></div>
+    </div>
+    <div class="category">
+        <div class="category-title">🎬 媒体处理类 <span>MEDIA</span></div>
+        <div class="tools-grid" id="media-tools"></div>
+    </div>
+    <div class="category">
+        <div class="category-title">🧰 实用工具箱集 <span>TOOLBOX</span></div>
+        <div class="tools-grid" id="toolbox-tools"></div>
+    </div>
+    <div class="category">
+        <div class="category-title">🌐 其他实用工具 <span>MISC</span></div>
+        <div class="tools-grid" id="misc-tools"></div>
+    </div>
+</div>
+
+<footer>
+    <strong>🛠️ Gina 工作台</strong><br>
+    由 Gina 精心收集的生产力工具集 | 纯净 · 免费 · 极速<br>
+    © 2024 Gina Workstation. Built for Efficiency.
+</footer>
+
+<div class="go-top" id="goTopBtn" aria-label="返回顶部">↑</div>
+
+<script>
+    // 背景装饰
+    const floatingBg = document.querySelector('.floating-bg');
+    const decorations = ['✨', '🌸', '⚡', '🎨', '💻', '🛠️'];
+    for (let i = 0; i < 15; i++) {
+        const span = document.createElement('span');
+        span.textContent = decorations[Math.floor(Math.random() * decorations.length)];
+        span.style.position = 'fixed';
+        span.style.left = Math.random() * 100 + 'vw';
+        span.style.top = Math.random() * 100 + 'vh';
+        span.style.opacity = '0.1';
+        span.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+        span.style.pointerEvents = 'none';
+        span.style.zIndex = '-1';
+        floatingBg.appendChild(span);
+    }
+
+    // 获取网站自带图标 (Google S2 Favicon 服务)
+    function getFaviconUrlFromUrl(fullUrl) {
+        try {
+            const urlObj = new URL(fullUrl);
+            const domain = urlObj.hostname;
+            return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+        } catch (e) {
+            return '';
+        }
+    }
+
+    // 防XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // ---------- 工具数据 ----------
+    const toolsData = {
+        office: [
+            { name: "iLovePDF", url: "https://www.ilovepdf.com/", desc: "全球知名PDF处理工具：合并/拆分/压缩/转换/页码，在线免费。" },
+            { name: "ONLYOFFICE", url: "https://www.onlyoffice.com/zh/", desc: "强大在线Office套件，完美兼容 MS Office 格式，纯网页版。" },
+            { name: "腾讯文档", url: "https://docs.qq.com/", desc: "团队协作利器，多人在线编辑，云端网页版。" },
+            { name: "简道云", url: "https://www.jiandaoyun.com/", desc: "在线表单&数据收集分析平台，轻松构建业务应用。" },
+            { name: "PPT超级市场", url: "https://ppt.sotary.com/", desc: "高质量免费PPT模板下载，无需安装。" }
+        ],
+        design: [
+            { name: "diagrams.net", url: "https://app.diagrams.net/", desc: "专业流程图/网络图绘制，开源免费，纯网页。" },
+            { name: "Photopea", url: "https://www.photopea.com/", desc: "在线PS替代品，直接编辑PSD文件，功能强大。" },
+            { name: "Squoosh", url: "https://squoosh.app/", desc: "Google出品图片压缩神器，网页本地处理。" },
+            { name: "TinyPNG", url: "https://tinypng.com/", desc: "智能压缩PNG/JPG，保持视觉无损。" },
+            { name: "百度脑图", url: "http://naotu.baidu.com/", desc: "在线思维导图，云端协作，免安装。" }
+        ],
+        dev: [
+            { name: "Convertio", url: "https://convertio.co/zh/", desc: "多格式转换（视频/音频/图片/文档），界面简约。" },
+            { name: "Toolhub", url: "https://toolhub.sbs/", desc: "开发者运维小工具合集，编码/解码/格式化等。" },
+            { name: "DevKit Tools", url: "https://devkitstools.pages.dev/", desc: "在线开发者工具箱，轻量无广告。" },
+            { name: "Varied Tools", url: "https://www.variedtools.com", desc: "开发&设计师日常工具箱，满足各种需求。" }
+        ],
+        media: [
+            { name: "Tools.video", url: "https://tools.video/", desc: "音视频压缩/转码/裁剪，本地处理支持最大50GB。" },
+            { name: "VERT", url: "https://vert.kr/", desc: "全能文件转换，完全免费无广告。" },
+            { name: "VideoTrimmer", url: "https://videotrimmer.com/", desc: "浏览器内快速裁剪视频，无需安装注册。" },
+            { name: "OVO", url: "https://ovo.fun/", desc: "全平台媒体处理百宝箱，超百种工具。" }
+        ],
+        toolbox: [
+            { name: "ToolAdd", url: "https://tooladd.com/", desc: "纯工具集，涵盖常用在线小工具。" },
+            { name: "JustHTMLs", url: "https://justhtmls.com/", desc: "开源单文件HTML工具，安全隐私优先。" },
+            { name: "CreatiKit", url: "https://creatikit.asia/", desc: "创意工作工具箱，含二维码/MD编辑器等。" },
+            { name: "笨鸟办公", url: "https://benniao.cc/", desc: "AI赋能的全场景工具平台，数据本地处理。" },
+            { name: "ConvertersGPT", url: "https://convertersgpt.com/", desc: "各种换算/转换功能合集，界面清爽。" }
+        ],
+        misc: [
+            { name: "极简快传", url: "https://123share.cn/", desc: "局域网内临时快速传递文字/文件，用完即走。" },
+            { name: "BestFile", url: "https://bestfile.io/", desc: "无广告不限速临时文件分享，无需登录。" },
+            { name: "PearOCR", url: "https://pearocr.com/", desc: "免费本地文字识别，完全不上传图片。" },
+            { name: "Bing 翻译", url: "https://www.bing.com/translator", desc: "微软翻译服务，支持100+语言实时翻译。" },
+            { name: "DeepL", url: "https://www.deepl.com/translator", desc: "自然流畅，适合复杂语境长句翻译。" }
+        ]
+    };
+
+    // 通用渲染
+    function renderCards(containerId, items) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        let html = '';
+        for (let item of items) {
+            const safeName = escapeHtml(item.name);
+            const safeDesc = escapeHtml(item.desc);
+            const url = item.url;
+            const faviconSrc = getFaviconUrlFromUrl(url);
+            html += `
+                <div class="tool-card" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
+                    <div class="card-header" style="display:flex; align-items:center;">
+                        <img class="site-favicon" src="${faviconSrc}" alt="icon" loading="lazy">
+                        <div class="tool-name">${safeName}</div>
+                    </div>
+                    <div class="tool-desc">${safeDesc}</div>
+                    <div class="tool-link">
+                        <span>立即开启</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+
+    // 执行渲染
+    renderCards('office-tools', toolsData.office);
+    renderCards('design-tools', toolsData.design);
+    renderCards('dev-tools', toolsData.dev);
+    renderCards('media-tools', toolsData.media);
+    renderCards('toolbox-tools', toolsData.toolbox);
+    renderCards('misc-tools', toolsData.misc);
+
+    // 返回顶部逻辑
+    const goTopBtn = document.getElementById('goTopBtn');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 400) goTopBtn.classList.add('show');
+        else goTopBtn.classList.remove('show');
+    });
+    goTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>
