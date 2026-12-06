@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Gina工作台 · 纯净网页工具导航</title>
+    <meta name="description" content="Gina Workstation：精选在线工具导航，涵盖文档办公、设计、开发、媒体处理等，即开即用，无需安装。">
+    <meta name="theme-color" content="#0f172a">
+    <meta property="og:title" content="Gina工作台 · 纯净网页工具导航">
+    <meta property="og:description" content="精选全球优质在线工具，即开即用，无需安装。">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
     <style>
         * {
             margin: 0;
@@ -289,6 +295,32 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* —— 新增：链接卡片、搜索、可访问性 —— */
+        a.tool-card { text-decoration: none; color: inherit; }
+        .tool-card:focus-visible, .go-top:focus-visible, .search-box input:focus-visible {
+            outline: 3px solid #3b82f6; outline-offset: 3px;
+        }
+        .site-favicon { object-fit: contain; flex-shrink: 0; }
+        .favicon-fallback {
+            width: 44px; height: 44px; border-radius: 12px; margin-right: 0.8rem; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff;
+            font-weight: 700; font-size: 1.2rem;
+        }
+        .search-box { margin: 0 auto 3rem; max-width: 560px; }
+        .search-box input {
+            width: 100%; padding: 1rem 1.6rem; font-size: 1.05rem; border-radius: 100px;
+            border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+        }
+        .no-result { text-align: center; color: #475569; padding: 3rem 0; display: none; }
+        .category.hidden { display: none; }
+        .tool-desc { color: #475569; }
+        noscript p { text-align: center; padding: 2rem; color: #0f172a; background: #fff; border-radius: 1rem; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+            .tool-card:hover { transform: none; }
+        }
     </style>
 </head>
 <body>
@@ -307,6 +339,13 @@
             精选全球优质在线工具，即开即用，无需安装
         </p>
     </div>
+
+    <noscript><p>此页面需要启用 JavaScript 才能显示工具列表，请在浏览器设置中开启后刷新。</p></noscript>
+
+    <div class="search-box">
+        <input type="search" id="searchInput" placeholder="搜索工具名称或用途，例如：PDF、压缩、翻译" aria-label="搜索工具">
+    </div>
+    <p class="no-result" id="noResult">没有找到匹配的工具，换个关键词试试。</p>
 
     <!-- 分类板块 -->
     <div class="category">
@@ -338,10 +377,10 @@
 <footer>
     <strong>🛠️ Gina 工作台</strong><br>
     由 Gina 精心收集的生产力工具集 | 纯净 · 免费 · 极速<br>
-    © 2024 Gina Workstation. Built for Efficiency.
+    © <span id="year">2026</span> Gina Workstation. Built for Efficiency.
 </footer>
 
-<div class="go-top" id="goTopBtn" aria-label="返回顶部">↑</div>
+<button type="button" class="go-top" id="goTopBtn" aria-label="返回顶部">↑</button>
 
 <script>
     // 背景装饰
@@ -360,26 +399,15 @@
         floatingBg.appendChild(span);
     }
 
-    // 获取网站自带图标 (Google S2 Favicon 服务)
+    // 网站图标：优先用站点自己的 favicon，加载失败则显示首字母占位
     function getFaviconUrlFromUrl(fullUrl) {
-        try {
-            const urlObj = new URL(fullUrl);
-            const domain = urlObj.hostname;
-            return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
-        } catch (e) {
-            return '';
-        }
+        try { return new URL(fullUrl).origin + '/favicon.ico'; } catch (e) { return ''; }
     }
 
-    // 防XSS
+    // 转义 HTML 特殊字符（含引号），防止注入
     function escapeHtml(str) {
         if (!str) return '';
-        return str.replace(/[&<>]/g, function(m) {
-            if (m === '&') return '&amp;';
-            if (m === '<') return '&lt;';
-            if (m === '>') return '&gt;';
-            return m;
-        });
+        return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
     // ---------- 工具数据 ----------
@@ -388,70 +416,80 @@
             { name: "iLovePDF", url: "https://www.ilovepdf.com/", desc: "全球知名PDF处理工具：合并/拆分/压缩/转换/页码，在线免费。" },
             { name: "ONLYOFFICE", url: "https://www.onlyoffice.com/zh/", desc: "强大在线Office套件，完美兼容 MS Office 格式，纯网页版。" },
             { name: "腾讯文档", url: "https://docs.qq.com/", desc: "团队协作利器，多人在线编辑，云端网页版。" },
-            { name: "简道云", url: "https://www.jiandaoyun.com/", desc: "在线表单&数据收集分析平台，轻松构建业务应用。" },
+            { name: "简道云", url: "https://www.jiandaoyun.com/", desc: "在线表单与数据收集分析平台，可搭建简单的业务应用。" },
+            { name: "百度脑图", url: "https://naotu.baidu.com/", desc: "在线思维导图，网页即开即用。" },
             { name: "PPT超级市场", url: "https://ppt.sotary.com/", desc: "高质量免费PPT模板下载，无需安装。" }
         ],
         design: [
             { name: "diagrams.net", url: "https://app.diagrams.net/", desc: "专业流程图/网络图绘制，开源免费，纯网页。" },
             { name: "Photopea", url: "https://www.photopea.com/", desc: "在线PS替代品，直接编辑PSD文件，功能强大。" },
             { name: "Squoosh", url: "https://squoosh.app/", desc: "Google出品图片压缩神器，网页本地处理。" },
-            { name: "TinyPNG", url: "https://tinypng.com/", desc: "智能压缩PNG/JPG，保持视觉无损。" },
-            { name: "百度脑图", url: "http://naotu.baidu.com/", desc: "在线思维导图，云端协作，免安装。" }
+            { name: "TinyPNG", url: "https://tinypng.com/", desc: "在线压缩 PNG/JPG 图片，尽量保持画质。" }
         ],
         dev: [
-            { name: "Convertio", url: "https://convertio.co/zh/", desc: "多格式转换（视频/音频/图片/文档），界面简约。" },
             { name: "Toolhub", url: "https://toolhub.sbs/", desc: "开发者运维小工具合集，编码/解码/格式化等。" },
-            { name: "DevKit Tools", url: "https://devkitstools.pages.dev/", desc: "在线开发者工具箱，轻量无广告。" },
-            { name: "Varied Tools", url: "https://www.variedtools.com", desc: "开发&设计师日常工具箱，满足各种需求。" }
+            { name: "DevKit Tools", url: "https://devkitstools.pages.dev/", desc: "轻量的在线开发者工具箱。" },
+            { name: "Varied Tools", url: "https://www.variedtools.com", desc: "开发与设计日常小工具箱。" }
         ],
         media: [
-            { name: "Tools.video", url: "https://tools.video/", desc: "音视频压缩/转码/裁剪，本地处理支持最大50GB。" },
-            { name: "VERT", url: "https://vert.kr/", desc: "全能文件转换，完全免费无广告。" },
+            { name: "Convertio", url: "https://convertio.co/zh/", desc: "多格式转换（视频/音频/图片/文档），界面简约。" },
+            { name: "Tools.video", url: "https://tools.video/", desc: "音视频压缩、转码、裁剪，在浏览器中处理。" },
+            { name: "VERT", url: "https://vert.kr/", desc: "在浏览器中完成的文件格式转换工具。" },
             { name: "VideoTrimmer", url: "https://videotrimmer.com/", desc: "浏览器内快速裁剪视频，无需安装注册。" },
-            { name: "OVO", url: "https://ovo.fun/", desc: "全平台媒体处理百宝箱，超百种工具。" }
+            { name: "OVO", url: "https://ovo.fun/", desc: "综合性媒体处理工具集合。" }
         ],
         toolbox: [
             { name: "ToolAdd", url: "https://tooladd.com/", desc: "纯工具集，涵盖常用在线小工具。" },
-            { name: "JustHTMLs", url: "https://justhtmls.com/", desc: "开源单文件HTML工具，安全隐私优先。" },
+            { name: "JustHTMLs", url: "https://justhtmls.com/", desc: "开源的单文件 HTML 小工具合集。" },
             { name: "CreatiKit", url: "https://creatikit.asia/", desc: "创意工作工具箱，含二维码/MD编辑器等。" },
-            { name: "笨鸟办公", url: "https://benniao.cc/", desc: "AI赋能的全场景工具平台，数据本地处理。" },
+            { name: "笨鸟办公", url: "https://benniao.cc/", desc: "办公类在线工具平台，含多种 AI 与文件处理功能。" },
             { name: "ConvertersGPT", url: "https://convertersgpt.com/", desc: "各种换算/转换功能合集，界面清爽。" }
         ],
         misc: [
-            { name: "极简快传", url: "https://123share.cn/", desc: "局域网内临时快速传递文字/文件，用完即走。" },
-            { name: "BestFile", url: "https://bestfile.io/", desc: "无广告不限速临时文件分享，无需登录。" },
-            { name: "PearOCR", url: "https://pearocr.com/", desc: "免费本地文字识别，完全不上传图片。" },
+            { name: "极简快传", url: "https://123share.cn/", desc: "临时快速传递文字或文件。" },
+            { name: "BestFile", url: "https://bestfile.io/", desc: "临时文件分享，无需登录。" },
+            { name: "PearOCR", url: "https://pearocr.com/", desc: "在线文字识别（OCR），可从图片中提取文字。" },
             { name: "Bing 翻译", url: "https://www.bing.com/translator", desc: "微软翻译服务，支持100+语言实时翻译。" },
             { name: "DeepL", url: "https://www.deepl.com/translator", desc: "自然流畅，适合复杂语境长句翻译。" }
         ]
     };
 
-    // 通用渲染
+    // 通用渲染：每张卡片是真正的 <a> 链接，可键盘访问、可右键新标签打开
     function renderCards(containerId, items) {
         const container = document.getElementById(containerId);
         if (!container) return;
-        let html = '';
-        for (let item of items) {
-            const safeName = escapeHtml(item.name);
-            const safeDesc = escapeHtml(item.desc);
-            const url = item.url;
-            const faviconSrc = getFaviconUrlFromUrl(url);
-            html += `
-                <div class="tool-card" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
+        container.innerHTML = items.map(item => {
+            const name = escapeHtml(item.name);
+            const desc = escapeHtml(item.desc);
+            const url = escapeHtml(item.url);
+            const icon = escapeHtml(getFaviconUrlFromUrl(item.url));
+            const initial = escapeHtml(item.name.trim().charAt(0).toUpperCase());
+            return `
+                <a class="tool-card" href="${url}" target="_blank" rel="noopener noreferrer"
+                   data-search="${escapeHtml((item.name + ' ' + item.desc).toLowerCase())}">
                     <div class="card-header" style="display:flex; align-items:center;">
-                        <img class="site-favicon" src="${faviconSrc}" alt="icon" loading="lazy">
-                        <div class="tool-name">${safeName}</div>
+                        <img class="site-favicon" src="${icon}" alt="" loading="lazy" data-initial="${initial}">
+                        <div class="tool-name">${name}</div>
                     </div>
-                    <div class="tool-desc">${safeDesc}</div>
+                    <div class="tool-desc">${desc}</div>
                     <div class="tool-link">
                         <span>立即开启</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </div>
-                </div>
-            `;
-        }
-        container.innerHTML = html;
+                </a>`;
+        }).join('');
     }
+
+    // 图标加载失败 → 换成首字母占位（事件捕获，兼容后续渲染的图片）
+    document.addEventListener('error', e => {
+        const img = e.target;
+        if (img.tagName === 'IMG' && img.classList.contains('site-favicon')) {
+            const f = document.createElement('div');
+            f.className = 'favicon-fallback';
+            f.textContent = img.dataset.initial || '?';
+            img.replaceWith(f);
+        }
+    }, true);
 
     // 执行渲染
     renderCards('office-tools', toolsData.office);
@@ -460,6 +498,27 @@
     renderCards('media-tools', toolsData.media);
     renderCards('toolbox-tools', toolsData.toolbox);
     renderCards('misc-tools', toolsData.misc);
+
+    // 搜索过滤
+    const searchInput = document.getElementById('searchInput');
+    const noResult = document.getElementById('noResult');
+    searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        let total = 0;
+        document.querySelectorAll('.category').forEach(cat => {
+            let shown = 0;
+            cat.querySelectorAll('.tool-card').forEach(card => {
+                const hit = !q || card.dataset.search.includes(q);
+                card.style.display = hit ? '' : 'none';
+                if (hit) shown++;
+            });
+            cat.classList.toggle('hidden', shown === 0);
+            total += shown;
+        });
+        noResult.style.display = total === 0 ? 'block' : 'none';
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
 
     // 返回顶部逻辑
     const goTopBtn = document.getElementById('goTopBtn');
